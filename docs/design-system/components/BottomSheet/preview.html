@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BottomSheet — Supermoney Design System</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script src="../bundle.js"></script>
+<style>
+  html,body{margin:0;background:var(--gray-100, #F2F4F7);color:var(--gray-800,#1D2939);font-family:var(--font-sans,"Anek Latin","Roboto",system-ui,sans-serif)}
+  .wrap-topbar{padding:10px 20px;font:600 13px/1 var(--font-sans,sans-serif);background:#fff;border-bottom:1px solid var(--gray-200,#EAECF0);display:flex;gap:10px;align-items:center}
+  .wrap-topbar a{color:var(--indigo,#4D43FE);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap-topbar"><a href="../../index.html">&larr; Supermoney Design System</a><span>&middot; BottomSheet</span></div>
+<div class="sm-stage" style="background:var(--gray-800);justify-content:center">
+  <div class="sm-sheet">
+    <div class="sm-sheet__grabber"></div>
+    <div class="sm-sheet__title screen-title">Exit?</div>
+    <div class="body" style="color:var(--gray-600)">Confirm to Exit App</div>
+    <div class="sm-sheet__actions">
+      <button class="sm-btn sm-btn--outline button" type="button">Yes</button>
+      <button class="sm-btn sm-btn--primary button" type="button">No</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

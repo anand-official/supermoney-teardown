@@ -1,0 +1,143 @@
+/* Supermoney — generated from tokens.json */
+:root, [data-theme="light"] {
+  --indigo: #4D43FE;
+  --indigo-hero-top: #4036E4;
+  --indigo-hero-bottom: #6048E9;
+  --indigo-scan: #514BFC;
+  --indigo-scan-light: #6F68FD;
+  --indigo-deep-top: #1C06AB;
+  --indigo-deep-bottom: #6551F5;
+  --indigo-cta: #2F07A3;
+  --indigo-cta-border: #4C36E4;
+  --violet-chip: #7C40F1;
+  --lime: #B5EF85;
+  --lime-tile: #9BD869;
+  --success: #039855;
+  --cashback: #6CBD20;
+  --danger: #DC1001;
+  --badge: #FA2617;
+  --gray-50: #F9FAFB;
+  --gray-100: #F2F4F7;
+  --gray-200: #EAECF0;
+  --gray-300: #D0D5DD;
+  --gray-400: #98A2B3;
+  --gray-600: #475467;
+  --gray-800: #1D2939;
+  --surface: #FFFFFF;
+  --ink-card: #12131C;
+  --sky-top: #86ADFC;
+  --sky-bottom: #FEEDE3;
+  --lavender: #DBDAFF;
+  --avatar-blue-bg: #D1E9FF;
+  --avatar-blue-ink: #194185;
+  --avatar-pink-bg: #FFE5FC;
+  --avatar-pink-ink: #730076;
+  --elevation-card: 0 1px 3px rgba(18,19,28,0.08), 0 1px 2px rgba(18,19,28,0.04);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+  --font-sans: "Anek Latin", "Roboto", system-ui, sans-serif;
+}
+.hero-numeral {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 700;
+}
+.screen-title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+}
+.section-title {
+  font-family: var(--font-sans);
+  font-size: 21px;
+  line-height: 26px;
+  font-weight: 600;
+}
+.list-title {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 400;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.tab {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('fonts/AnekLatin-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('fonts/AnekLatin-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('fonts/AnekLatin-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('fonts/AnekLatin-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url('fonts/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

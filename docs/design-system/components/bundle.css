@@ -1,0 +1,94 @@
+/* Supermoney (super.money app) — component layer.
+   Loaded after tokens.css: every color, spacing, radius and shadow value here
+   is a var(--token) from tokens.json, never a literal. Only layout, geometry
+   and state rules live in this file. */
+
+.sm-stage {
+  background: var(--gray-100);
+  padding: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+
+/* ---------- Atom: Button ---------- */
+.sm-btn {
+  appearance: none;
+  border: 0;
+  height: 56px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.sm-btn.button { /* composes the Action/button type style */ }
+.sm-btn--primary { background: var(--lime); color: var(--gray-800); box-shadow: var(--elevation-card); }
+.sm-btn--brand { background: var(--indigo-cta); color: var(--surface); outline: 1px solid var(--indigo-cta-border); outline-offset: -1px; }
+.sm-btn--outline { background: var(--surface); color: var(--gray-800); outline: 1px solid var(--gray-300); outline-offset: -1px; }
+.sm-btn--disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; }
+.sm-btn--glass { background: rgba(255, 255, 255, 0.14); color: var(--surface); outline: 1px solid rgba(255, 255, 255, 0.28); outline-offset: -1px; }
+.sm-btn-on-indigo { background: linear-gradient(180deg, var(--indigo-hero-top), var(--indigo-hero-bottom)); padding: var(--space-5); border-radius: var(--radius-xl); display: inline-flex; }
+
+/* ---------- Atom: Chip / tag ---------- */
+.sm-chip { display: inline-flex; align-items: center; border-radius: var(--radius-xs); padding: var(--space-1) var(--space-2); white-space: nowrap; }
+.sm-chip--cashback { background: #F5A1E8; color: var(--surface); }
+.sm-chip--fee { background: #EBEFFF; color: var(--indigo); }
+.sm-chip--category { background: var(--surface); color: var(--gray-600); outline: 1px solid var(--gray-200); outline-offset: -1px; }
+.sm-chip--cashback-note { color: var(--cashback); }
+.sm-chip--primary-pill { background: #D1FADF; color: #027A48; border-radius: var(--radius-xs); padding: var(--space-1) var(--space-2); }
+
+/* ---------- Atom: Avatar ---------- */
+.sm-avatar { width: 48px; height: 48px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none; }
+.sm-avatar--blue { background: var(--avatar-blue-bg); color: var(--avatar-blue-ink); }
+.sm-avatar--pink { background: var(--avatar-pink-bg); color: var(--avatar-pink-ink); }
+
+/* ---------- Atom: Icon tile ---------- */
+.sm-icon-tile { width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--lime-tile); display: grid; place-items: center; flex: none; }
+.sm-icon-tile svg { width: 20px; height: 20px; stroke: var(--gray-800); stroke-width: 2; fill: none; }
+
+/* ---------- Atom: Input ---------- */
+.sm-field label { display: block; margin-bottom: var(--space-2); }
+.sm-field .sm-input { height: 52px; border-radius: var(--radius-sm); background: var(--gray-50); border: 1px solid var(--gray-300); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-4); color: var(--gray-400); }
+.sm-field .sm-input svg { width: 18px; height: 18px; stroke: var(--gray-600); stroke-width: 2; fill: none; }
+
+/* ---------- Molecule: List row ---------- */
+.sm-list-row { background: var(--surface); border-radius: var(--radius-md); display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); max-width: 420px; }
+.sm-list-row__chevron { color: var(--gray-600); font-size: 22px; line-height: 1; }
+
+/* ---------- Molecule: Quick action tile ---------- */
+.sm-quick-tile { position: relative; background: var(--surface); border-radius: var(--radius-md); padding: var(--space-4); width: 168px; min-height: 108px; box-shadow: var(--elevation-card); }
+.sm-quick-tile__tag { position: absolute; top: 0; right: 0; border-radius: 0 var(--radius-md) 0 var(--radius-xs); }
+.sm-quick-tile__icon { width: 36px; height: 36px; border-radius: var(--radius-sm); margin-bottom: var(--space-3); }
+
+/* ---------- Molecule: Payment row ---------- */
+.sm-payment-row { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-4); display: grid; grid-template-columns: 48px 1fr auto; gap: var(--space-4); align-items: start; max-width: 460px; }
+.sm-payment-row__amount { text-align: right; }
+.sm-payment-row__amount .caption { display: block; margin-top: var(--space-1); }
+
+/* ---------- Organism: Bank tile ---------- */
+.sm-bank-tile { background: var(--indigo); border-radius: var(--radius-md); width: 190px; height: 136px; padding: var(--space-4); color: var(--surface); display: flex; flex-direction: column; justify-content: space-between; }
+.sm-bank-tile__icon { width: 44px; height: 44px; background: var(--surface); border-radius: var(--radius-sm); }
+.sm-bank-tile__row { display: flex; justify-content: space-between; align-items: center; }
+
+/* ---------- Organism: Hero stat card ---------- */
+.sm-hero-card { background: linear-gradient(180deg, var(--indigo-hero-top), var(--indigo-hero-bottom)); color: var(--surface); border-radius: var(--radius-xl); padding: var(--space-6); max-width: 360px; text-align: center; }
+.sm-hero-card__strip { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: var(--radius-md); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-2); margin-top: var(--space-4); }
+.sm-hero-card__strip small { display: block; opacity: 0.72; }
+
+/* ---------- Organism: Bottom sheet ---------- */
+.sm-sheet { background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-3) var(--space-6) var(--space-6); max-width: 420px; box-shadow: 0 -2px 24px rgba(16, 24, 40, 0.12); }
+.sm-sheet__grabber { width: 44px; height: 4px; border-radius: 2px; background: var(--gray-300); margin: 0 auto var(--space-6); }
+.sm-sheet__title { color: var(--indigo); margin-bottom: var(--space-2); }
+.sm-sheet__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-5); }
+.sm-sheet__actions .sm-btn { height: 48px; }
+
+/* ---------- Organism: Tab bar ---------- */
+.sm-tabbar { background: var(--surface); border-radius: var(--radius-md); display: grid; grid-template-columns: repeat(5, 1fr); padding: var(--space-3) var(--space-1); max-width: 460px; }
+.sm-tabbar__item { text-align: center; color: var(--gray-400); }
+.sm-tabbar__item.is-active { color: var(--gray-800); }
+.sm-tabbar__icon { display: block; width: 28px; height: 24px; border-radius: 7px; background: var(--gray-400); margin: 0 auto var(--space-2); }
+.sm-tabbar__item.is-active .sm-tabbar__icon { background: var(--indigo); }

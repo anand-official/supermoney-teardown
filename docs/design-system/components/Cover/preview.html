@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover — Supermoney Design System</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script src="../bundle.js"></script>
+<style>
+  html,body{margin:0;background:var(--gray-100, #F2F4F7);color:var(--gray-800,#1D2939);font-family:var(--font-sans,"Anek Latin","Roboto",system-ui,sans-serif)}
+  .wrap-topbar{padding:10px 20px;font:600 13px/1 var(--font-sans,sans-serif);background:#fff;border-bottom:1px solid var(--gray-200,#EAECF0);display:flex;gap:10px;align-items:center}
+  .wrap-topbar a{color:var(--indigo,#4D43FE);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap-topbar"><a href="../../index.html">&larr; Supermoney Design System</a><span>&middot; Cover</span></div>
+<div class="sm-stage" style="padding:0;background:var(--surface);min-height:300px">
+<svg viewBox="0 0 960 300" width="100%" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Supermoney">
+  <!--
+    blocks: indigo (brand, largest, bleeding off the top edge) + lime (the one CTA
+    colour every screen shares) + indigo-deep (the superCard header gradient's dark
+    stop), all right of x=480, corners cut from radius-xl/radius-md.
+    arrangement: one big slab bleeding off the top-right, two smaller blocks
+    staggered below it — the same "hero card bleeds, supporting tiles sit under
+    it" composition the app itself uses on superLoans and Rewards.
+    pattern: a scatter of small diamonds (45deg squares), the exact shape of the
+    real app's launcher mark (a white diamond on the indigo square) — this
+    brand's own glyph, not a generic motif. size from radius-sm/radius-md.
+    scales used: radius-xl 32, radius-md 16, radius-sm 10; space-7 32, space-5 20.
+  -->
+  <rect width="960" height="300" fill="var(--surface)"/>
+  <rect x="620" y="-24" width="340" height="168" rx="32" fill="var(--indigo)"/>
+  <rect x="480" y="168" width="188" height="112" rx="16" fill="var(--lime)"/>
+  <rect x="700" y="190" width="220" height="90" rx="16" fill="var(--indigo-deep-top)"/>
+
+  <g fill="var(--surface)">
+    <rect x="760" y="30" width="24" height="24" rx="4" transform="rotate(45 772 42)"/>
+    <rect x="820" y="70" width="18" height="18" rx="3" transform="rotate(45 829 79)"/>
+    <rect x="690" y="90" width="14" height="14" rx="3" transform="rotate(45 697 97)"/>
+  </g>
+  <g fill="var(--indigo)">
+    <rect x="530" y="205" width="20" height="20" rx="4" transform="rotate(45 540 215)"/>
+    <rect x="590" y="225" width="14" height="14" rx="3" transform="rotate(45 597 232)"/>
+  </g>
+  <g fill="var(--lime)">
+    <rect x="770" y="215" width="16" height="16" rx="3" transform="rotate(45 778 223)"/>
+    <rect x="840" y="235" width="12" height="12" rx="2" transform="rotate(45 846 241)"/>
+  </g>
+
+  <text x="40" y="210" font-family="'Anek Latin','Roboto',sans-serif" font-weight="700" font-size="72" fill="var(--gray-800)">Supermoney</text>
+  <text x="40" y="244" font-family="'Anek Latin','Roboto',sans-serif" font-weight="400" font-size="14" fill="var(--gray-600)">The super.money app's colour, type and components, read from the build.</text>
+</svg>
+</div>
+
+</body>
+</html>

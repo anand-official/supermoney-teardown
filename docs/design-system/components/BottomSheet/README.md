@@ -1,0 +1,1 @@
+A modal confirmation sheet: `radius-lg` top corners, a grabber, a two-colour title (`screen-title` in `indigo`), body copy, then an outline/primary button pair. The lime (primary) button is always the safe or recommended choice — on the Exit sheet that's "No," not "Yes." Don't assume primary means "confirm the destructive action"; it means "the choice we want the user to make."

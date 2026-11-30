@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaymentRow — Supermoney Design System</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script src="../bundle.js"></script>
+<style>
+  html,body{margin:0;background:var(--gray-100, #F2F4F7);color:var(--gray-800,#1D2939);font-family:var(--font-sans,"Anek Latin","Roboto",system-ui,sans-serif)}
+  .wrap-topbar{padding:10px 20px;font:600 13px/1 var(--font-sans,sans-serif);background:#fff;border-bottom:1px solid var(--gray-200,#EAECF0);display:flex;gap:10px;align-items:center}
+  .wrap-topbar a{color:var(--indigo,#4D43FE);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap-topbar"><a href="../../index.html">&larr; Supermoney Design System</a><span>&middot; PaymentRow</span></div>
+<div class="sm-stage">
+  <div class="sm-payment-row">
+    <div class="sm-avatar sm-avatar--blue list-title">B</div>
+    <div>
+      <div class="list-title">Boldfit</div>
+      <div class="caption" style="color:var(--gray-600);margin-top:4px">21st Feb &middot; 3:00 PM</div>
+      <span class="sm-chip sm-chip--category caption" style="margin-top:8px">Shopping &amp; Lifestyle</span>
+    </div>
+    <div class="sm-payment-row__amount list-title">
+      <span id="amt"></span>
+      <span class="caption" style="color:var(--gray-600)">From</span>
+      <span class="sm-chip--cashback-note caption" style="display:block;margin-top:4px">Rs 5 cashback</span>
+    </div>
+  </div>
+</div>
+<script>document.getElementById('amt').textContent = window.Supermoney ? window.Supermoney.formatINR(949.05) : '₹949.05';</script>
+
+</body>
+</html>

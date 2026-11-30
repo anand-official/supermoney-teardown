@@ -1,0 +1,1 @@
+Atom + atom: an Icon tile (`lime-tile` fill) plus a `list-title` label plus a chevron. This is the entire Profile and Settings navigation pattern — every row that leads to another screen uses exactly this shape, never a custom layout. The chevron is `gray-600`, not `gray-400` (the failing token) — it needs to clear the 3:1 icon-contrast floor, which `gray-400` does not.

@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supermoney Design System — source report</title>
+<style>
+  :root{color-scheme:light}
+  body{max-width:780px;margin:0 auto;padding:32px 20px 80px;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;line-height:1.65;color:#1D2939;background:#fff}
+  h1,h2,h3{font-family:"Space Grotesk","Segoe UI",sans-serif;line-height:1.2}
+  h1{font-size:1.9rem;margin-top:0}
+  h2{font-size:1.35rem;margin-top:2em;border-top:1px solid #EAECF0;padding-top:.8em}
+  h3{font-size:1.05rem}
+  code{background:#F2F4F7;padding:.1em .35em;border-radius:5px;font-size:.88em}
+  pre code{display:block;padding:14px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.92em;margin:1em 0}
+  th,td{border:1px solid #EAECF0;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#F9FAFB}
+  a{color:#4D43FE}
+  .topbar{font:600 13px/1 -apple-system,sans-serif;margin-bottom:28px}
+  .topbar a{text-decoration:none}
+  blockquote{border-left:3px solid #D0D5DD;margin-left:0;padding-left:16px;color:#475467}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">← Supermoney teardown</a></div>
+<h1>Supermoney Design System (reverse-engineered)</h1>
+<p>Two different products carry the "Supermoney" name. Both were inspected. They do <strong>not</strong> share a design system.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A. super.money app (primary)</th>
+<th>B. supermoney.in website</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What</td>
+<td>Consumer UPI + superCard + splitStore + superLoans app</td>
+<td>B2B working-capital marketing site (GetClarity Fintech Services Pvt Ltd)</td>
+</tr>
+<tr>
+<td>Package / stack</td>
+<td><code>money.super.payments</code> v4.1.0 (code 611), React Native, minSdk 26, targetSdk 36, Juspay SDK, YES Bank UPI</td>
+<td>Vue 3 + Vuetify 3 on the Vuexy admin template, Vite build</td>
+</tr>
+<tr>
+<td>Typeface</td>
+<td>Anek Latin</td>
+<td>Mulish</td>
+</tr>
+<tr>
+<td>Brand colours</td>
+<td>Indigo <code>#4D43FE</code> + lime <code>#B5EF85</code></td>
+<td>Violet <code>#5927E7</code> + deep violet <code>#4328AE</code> + green <code>#97C93E</code></td>
+</tr>
+<tr>
+<td>Relationship</td>
+<td>Unverified. The website footer shows a "Supermoney App" Google Play badge, but its link target was not resolvable. The app's loan consent names Scapic Innovations Pvt Ltd; the website names GetClarity Fintech Services. Treat as separate systems.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>0. Method and confidence</h2>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[S]</strong></td>
+<td>Sampled: exact pixel colour from a 1272x2800 device screenshot, or read directly from site CSS/JS</td>
+</tr>
+<tr>
+<td><strong>[E]</strong></td>
+<td>Estimated from screenshots (device density 560 = 3.5 px/dp, screen 363 dp wide). Treat as plus or minus 2 dp</td>
+</tr>
+<tr>
+<td><strong>[I]</strong></td>
+<td>Inferred, not directly observed</td>
+</tr>
+</tbody>
+</table>
+<p>Tools: REA repo read (README, CLI and supported-target docs), live DOM/CSS inspection of supermoney.in, public CSS/JS bundle analysis, APK pulled from the connected phone (<code>adb pull</code> of the installed splits), and manual walk of the logged-in app on the phone.</p>
+<p>REA (rea-agents, installed locally, no agent config changed) was run on the APK: <code>inspect-apk-signature</code> returned a v2-only signature by the Google Play re-signing certificate (valid 2024-02-02 to 2054-02-02), confirming a Play-delivered build. <code>inspect-android-package</code> was then run with the JADX helper (v0.7.1, checksum verified): 27,262 classes, 2,826 resources, 31 activities, 45 declared permissions, minSdk 26, targetSdk 36. Only the manifest and inventory were read; individual classes were not.</p>
+<p>Not obtainable:
+- The app's JS bundle (<code>assets/index.android.bundle</code>, 9.7 MB) is not readable Hermes or plain JS (non-standard header, high-entropy). It was not decoded, so there is no source-level token file. All app tokens below come from rendered pixels.
+- Resource files in the APK are shrunk/obfuscated, so <code>colors.xml</code> and <code>dimens.xml</code> were not recoverable.
+- Motion/animation timing: only static screenshots were captured. Unknown.
+- Dark mode: none seen in the app. Unknown whether it exists.</p>
+<hr />
+<h1>PART A: super.money app</h1>
+<h2>A1. Brand principles (observed)</h2>
+<ol>
+<li>Fintech that behaves like a consumer-shopping app: bright, playful, reward-driven. Cashback and "free cash" are the primary visual hook.</li>
+<li>One saturated action colour (indigo) for brand surfaces and links, plus one acid-lime for every primary CTA.</li>
+<li>Very light cool-grey canvas, white cards, generous radius, soft shadows.</li>
+<li>Heavy 3D illustration (megaphone, cash gun, money folder, shopping basket) for promos and benefit lists.</li>
+<li>Heavy extra-bold display lettering only in baked-in banner art (for example "BUY NOW, PAY LATER", "FREE GIFT TO FRIENDS"). It is not an app font [I].</li>
+</ol>
+<h2>A2. Colour tokens</h2>
+<h3>Brand</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Used for</th>
+<th>Src</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>brand.indigo</code></td>
+<td><code>#4D43FE</code></td>
+<td>Active tab icon, links ("Show more", "Refer now"), bank tile, brand accents</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.indigo-hero</code></td>
+<td><code>#4036E4</code> to <code>#6048E9</code> (top to bottom gradient)</td>
+<td>superLoans hero card</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.indigo-scan</code></td>
+<td><code>#514BFC</code>, lighter <code>#6F68FD</code></td>
+<td>Home UPI scan card and its inner buttons</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.indigo-deep</code></td>
+<td><code>#1C06AB</code> to <code>#6551F5</code> (top to bottom gradient)</td>
+<td>superCard tab full-bleed header</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.indigo-cta-deep</code></td>
+<td><code>#2F07A3</code> with <code>#4C36E4</code> 1px border</td>
+<td>"Get superCard Pro" button</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.violet-gradient</code></td>
+<td><code>#7C40F1</code> to lilac/pink</td>
+<td>Store tab "Earn" chip (gradient)</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.lime</code></td>
+<td><code>#B5EF85</code> (also seen <code>#B6EF7F</code>, <code>#B4EC84</code>)</td>
+<td>All primary CTAs (Pay Now, Join waitlist, Proceed to Pay, Invite via WhatsApp, Refer now, "No"), home Earn chip, icon tiles in settings lists</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.lime-icon-tile</code></td>
+<td><code>#9BD869</code> / <code>#BAE498</code></td>
+<td>Profile list icon tiles</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>brand.pink-accent</code></td>
+<td><code>#FF2DDC</code> range (Live now pill, "Myntra" text)</td>
+<td>Promo pills</td>
+<td>I</td>
+</tr>
+</tbody>
+</table>
+<h3>Semantic</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Used for</th>
+<th>Src</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>success</code></td>
+<td><code>#039855</code></td>
+<td>Credited amounts (+ ₹25.75, Cashback Redemption)</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>success.cashback-chip</code></td>
+<td><code>#6CBD20</code></td>
+<td>Cashback chip on payment rows</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>danger</code></td>
+<td><code>#DC1001</code></td>
+<td>"Failed" payment status</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>danger.badge</code></td>
+<td><code>#FA2617</code></td>
+<td>Notification count badge, profile-incomplete dot</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h3>Neutrals (match the Untitled UI / Tailwind-style cool grey scale)</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Used for</th>
+<th>Src</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gray.50</code></td>
+<td><code>#F9FAFB</code></td>
+<td>Input fill, card interior</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>gray.100</code></td>
+<td><code>#F2F4F7</code></td>
+<td>App canvas / page background</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>gray.200</code></td>
+<td><code>#EAECF0</code></td>
+<td>Disabled button fill</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>gray.300</code></td>
+<td><code>#D0D5DD</code></td>
+<td>Input border</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>gray.400</code></td>
+<td><code>#98A2B3</code></td>
+<td>Inactive tab label and icon, disabled text, placeholder</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>gray.600</code></td>
+<td><code>#475467</code></td>
+<td>Body and secondary text</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>gray.800</code></td>
+<td><code>#1D2939</code></td>
+<td>Titles, active tab label, primary text</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>surface</code></td>
+<td><code>#FFFFFF</code></td>
+<td>Cards, bottom sheets, tab bar</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>ink.card-dark</code></td>
+<td><code>#12131C</code></td>
+<td>Dark cards (UPI card idle state)</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h3>Backgrounds and gradients</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+<th>Where</th>
+<th>Src</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bg.home-sky</code></td>
+<td>vertical <code>#86ADFC</code> (top) to <code>#FEEDE3</code> (peach) with lavender haze</td>
+<td>UPI home header</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>bg.bnpl-lavender</code></td>
+<td><code>#DBDAFF</code> to <code>#E4E0FC</code></td>
+<td>"Buy now, pay later" section</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>bg.canvas</code></td>
+<td><code>#F2F4F7</code></td>
+<td>History, Profile, Rewards, Pay anyone, Bills</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>bg.card-header</code></td>
+<td><code>#1C06AB</code> to <code>#6551F5</code></td>
+<td>superCard tab</td>
+<td>S</td>
+</tr>
+<tr>
+<td><code>scrim</code></td>
+<td>black about 55 percent</td>
+<td>Behind modals and sheets</td>
+<td>E</td>
+</tr>
+</tbody>
+</table>
+<h3>Pastel avatar pairs (initial-letter tiles in lists)</h3>
+<table>
+<thead>
+<tr>
+<th>Fill</th>
+<th>Letter</th>
+<th>Src</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#D1E9FF</code></td>
+<td><code>#194185</code></td>
+<td>S (blue)</td>
+</tr>
+<tr>
+<td><code>#FFE5FC</code></td>
+<td><code>#730076</code></td>
+<td>S (pink)</td>
+</tr>
+<tr>
+<td>peach, yellow, mint variants</td>
+<td>darker same-hue letter</td>
+<td>I (seen, not sampled)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: the tile colour is picked per merchant or contact. Letter is a dark shade of the same hue.</p>
+<h2>A3. Typography</h2>
+<p>Fonts bundled in <code>assets/fonts</code> [S]: Anek Latin Regular, Medium, SemiBold, Bold (also shipped under the alias name <code>ALFont-Regular/SemiBold/Bold</code>), and Roboto Regular (system fallback).</p>
+<p>Font is a wide geometric sans with open apertures. Fallback: Roboto.</p>
+<p>Scale (sizes are [E], weights are [E] from stroke thickness):</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Size</th>
+<th>Weight</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hero numeral</td>
+<td>44-52 sp</td>
+<td>Bold</td>
+<td>"₹15 lakh", "₹ 36.75"</td>
+</tr>
+<tr>
+<td>Screen title</td>
+<td>26-30 sp</td>
+<td>SemiBold</td>
+<td>"Payment history", "superLoans", "Profile"</td>
+</tr>
+<tr>
+<td>Section title</td>
+<td>20-22 sp</td>
+<td>SemiBold / Bold</td>
+<td>"Recent", "Quick links", "Credit centre"</td>
+</tr>
+<tr>
+<td>List title</td>
+<td>16-18 sp</td>
+<td>SemiBold</td>
+<td>Merchant names, row labels</td>
+</tr>
+<tr>
+<td>Body</td>
+<td>14-16 sp</td>
+<td>Regular</td>
+<td>Descriptions, helper text</td>
+</tr>
+<tr>
+<td>Caption</td>
+<td>12-13 sp</td>
+<td>Regular / Medium</td>
+<td>Date lines, "T&amp;C Apply*"</td>
+</tr>
+<tr>
+<td>Eyebrow</td>
+<td>12 sp, letter-spaced 1.5-2 sp, uppercase</td>
+<td>SemiBold</td>
+<td>"SUGGESTED FOR YOU", "NEEDS ATTENTION"</td>
+</tr>
+<tr>
+<td>Button</td>
+<td>16-18 sp</td>
+<td>SemiBold</td>
+<td>"Proceed to Pay"</td>
+</tr>
+<tr>
+<td>Tab label</td>
+<td>13-14 sp</td>
+<td>SemiBold, active in <code>gray.800</code></td>
+<td>"UPI", "Store"</td>
+</tr>
+<tr>
+<td>Tag / pill</td>
+<td>11-12 sp</td>
+<td>SemiBold</td>
+<td>"Cashback", "No cost"</td>
+</tr>
+</tbody>
+</table>
+<p>Emphasis pattern: a title is split into two colours, for example "<strong>superCard</strong> benefits" with the product name in <code>brand.indigo</code> bold and the rest in <code>gray.800</code>. Used on card benefits and "Filter by".</p>
+<h2>A4. Spacing, shape, elevation</h2>
+<p>Spacing scale [E]: 4, 8, 12, 16, 20, 24, 32, 40 dp.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Src</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screen gutter</td>
+<td>20 dp on home modules, 24 dp on forms/lists</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Card inner padding</td>
+<td>16-20 dp</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Row height (list rows)</td>
+<td>64-72 dp; payment rows 88-104 dp</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Primary button</td>
+<td>height about 52-56 dp, radius about 10-12 dp, full width</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>height about 48-52 dp, radius about 8-10 dp, 1 px <code>#D0D5DD</code>, fill <code>#F9FAFB</code></td>
+<td>E (colours S)</td>
+</tr>
+<tr>
+<td>Cards / tiles</td>
+<td>radius 16-20 dp; hero cards 24 dp</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Bottom sheet</td>
+<td>top radius about 24 dp, 40 x 4 dp grabber</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Chips and pills</td>
+<td>radius 6-8 dp (tags), fully round for status</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Icon tile</td>
+<td>40-44 dp rounded square, radius 10-12 dp</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Avatar tile</td>
+<td>48 dp rounded square (not circular), radius 10 dp</td>
+<td>E</td>
+</tr>
+<tr>
+<td>Bottom tab bar</td>
+<td>about 70 dp plus gesture inset, white, 5 items</td>
+<td>E</td>
+</tr>
+</tbody>
+</table>
+<p>Elevation: almost flat. White cards on <code>#F2F4F7</code> with a very soft low-alpha drop shadow; borders at 1 px <code>#EAECF0</code>/<code>#D0D5DD</code> do most of the separation [E].</p>
+<p>Gradient border: search fields on home and Store use a 2 dp gradient stroke (green-to-lilac-to-pink) around a white field [S visual].</p>
+<h2>A5. Iconography and imagery</h2>
+<ul>
+<li>UI icons: 24 dp, 1.5-2 px stroke, rounded caps, outline style (home, bell, search, chevron, filter, download, chat bubble, settings).</li>
+<li>Tab bar icons: filled and <code>brand.indigo</code> when active, filled <code>#98A2B3</code> when inactive. The Store tab uses a "split" wordmark in place of an icon; it turns indigo when active.</li>
+<li>List-row leading icons sit inside a lime rounded-square tile with a dark line icon.</li>
+<li>3D promo illustrations: megaphone, cash bundle, folder with coin, basket, envelope with cash, super.money cash gun. Soft gradients, lime/pink/indigo.</li>
+<li>Brand marks: super.money rounded-square mark (white diamond-in-square on indigo), UPI and YES Bank footer lockup, RuPay on the card.</li>
+</ul>
+<h2>A6. Navigation and information architecture</h2>
+<p>Bottom tab bar (5): <strong>UPI | Store (splitStore) | Card (superCard) | Loans (superLoans) | History</strong>.</p>
+<p>Screens visited, with what they contain:</p>
+<ol>
+<li><strong>UPI home</strong>: avatar chip with red dot, lime "Earn ₹700" chip, Rewards gift button, notification bell with count; "Free gift to friends" promo banner; scan card ("Tap to scan", "Get up to 5% cashback", Pay anyone and Check balance buttons); quick tiles (Pay to Mobile Number, Recharges &amp; Bills, Rent/Tuition via Credit Card) with corner tags; BNPL section with Splitstore search and category tiles; "Hottest deals for you" product grid.</li>
+<li><strong>Store (splitStore)</strong>: avatar, gradient Earn chip, Orders; hero banner; search; Pay in three / Pay in six / EMI options cards; category grid; Black Friday banner; section bands ("Split in 3 | No Fee", "Pay in 6 | No interest", "EMI: 3,6,9 &amp; 12 months"); Trending Brands cards in pastel fills; Top brands logo grid. Product detail: image carousel, rating pill, badges (No Cost EMI, Flipkart Assured), monthly price, disabled "Out of stock" CTA.</li>
+<li><strong>Card (superCard)</strong>: full-bleed indigo header with two card renders, "Get superCard Pro" CTA; white sheet with promo banner, Pro benefits list and standard benefits list; "Lifetime FREE" banner.</li>
+<li><strong>Loans (superLoans)</strong>: indigo hero card ("₹15 lakh is reserved for you", three feature chips, social proof); name field; consent checkbox; disabled "Unlock offer now" button. Not filled in.</li>
+<li><strong>History</strong>: title, download, search with filter button, "Rewards history" row, month headers with "You have spent..." summary, payment rows (avatar, title, date and time, category chip, amount, "From" bank, cashback chip, "Failed" state). Filter sheet: left nav (Method, Status, Type, Date Range), SBI account checkbox, Clear All / Apply.</li>
+<li><strong>Profile</strong>: back and overflow, name, UPI ID with copy and add, "Complete your profile" carousel, bank account tiles with "Check balance" and "Primary" pill plus dashed "Add payment..." tile, Credit centre (My credit score), Settings and help list (UPI options, superBeats, Help and feedback, superAgents, About, App settings, MyUPI).</li>
+<li><strong>UPI options</strong>: Manage UPI ID, UPI number, Autopay, Pending collect requests, My UPI queries, Blocked VPAs, De-register UPI ID.</li>
+<li><strong>superBeats</strong>: choose payment tone; radio list with gradient play tiles and durations.</li>
+<li><strong>Help and feedback</strong>: chat-style category menu (Transactions, UPI Features, superCard, Recharges and Bills, Tuition Fee, Rewards, Digital Gold, Personal Loans, splitStore, Privacy and Data Deletion, Others), "View Tickets".</li>
+<li><strong>superAgents</strong>: "Meet your superAgents" cards with waitlist CTA (superGold agent, splitStore agent).</li>
+<li><strong>About super.money</strong>: Terms, Privacy policy (and regional language), Grievance Policy. <strong>App settings</strong>: Change app PIN, Logout.</li>
+<li><strong>Invite &amp; earn</strong>: "Refer &amp; Earn ₹700" hero, how-it-works table, contact search and list with Invite buttons, sticky "Invite via WhatsApp" plus share button.</li>
+<li><strong>Rewards</strong>: Lifetime cashback hero with redeemed and redeemable split, disabled redeem button, "Get extra cashback of ₹6000" strip, More rewards carousel, Cashback history list; plus a "Refer &amp; Earn" promo modal.</li>
+<li><strong>Pending Requests (notifications)</strong>: cards with 3-dot menu and lime or text-link actions.</li>
+<li><strong>Pay anyone</strong>: gradient headline, "Newly launched" sticker banner, UPI-ID search, Quick links (Self pay, Mobile, UPI ID/no., Bank A/c), Recent and All contacts.</li>
+<li><strong>Recharges &amp; Bills</strong>: headline, promo strip, Suggested / Recharges / Education tile grids with "NEW" labels.</li>
+<li><strong>Rent/Tuition via credit card</strong>: promo illustration, trust row (RuPay, Mastercard, Visa), benefit list, lime "Proceed to Pay".</li>
+<li><strong>Exit sheet</strong>: bottom sheet "Exit? Confirm to Exit App" with outline "Yes" and lime "No".</li>
+</ol>
+<p>Deliberately not opened (financial or personal-data actions): Check balance, My credit score, Tap to scan, Proceed to Pay, Unlock offer now, Get superCard Pro, Logout, Change app PIN, Invite buttons.</p>
+<h2>A7. Component specifications</h2>
+<p><strong>Top bar (home)</strong>: left avatar chip 44 dp square with 12 dp radius, translucent white over the sky gradient, with a 10 dp <code>danger.badge</code> dot. Next to it the Earn chip: lime <code>#B5EF85</code>, height about 48 dp, radius 14 dp, sparkle icon plus bold dark label. Right side: Rewards (gift icon with pink label) and bell chips, bell carries a 22 dp <code>danger.badge</code> circle with white count.</p>
+<p><strong>Primary button</strong>: fill <code>#B5EF85</code>, label <code>#1D2939</code> SemiBold 16-18 sp, radius about 10-12 dp, no border, full width. Pressed and disabled states: disabled is <code>#EAECF0</code> fill with <code>#98A2B3</code> label (seen on "Unlock offer now", "Min ₹10.0 to redeem", "Out of stock").</p>
+<p><strong>Brand button (card tab)</strong>: fill <code>#2F07A3</code>, 1 px <code>#4C36E4</code> border, white label, radius about 10 dp.</p>
+<p><strong>Outline button</strong>: white fill, 1 px <code>#D0D5DD</code>, <code>#1D2939</code> label (Yes, Invite, Clear All).</p>
+<p><strong>Secondary button on indigo card</strong>: translucent white 12-16 percent fill, 1 px lighter stroke, white label (Pay anyone, Check balance).</p>
+<p><strong>Text link</strong>: <code>#4D43FE</code>, SemiBold, often followed by a north-east arrow icon.</p>
+<p><strong>Input</strong>: label above in <code>#1D2939</code> 14 sp; field <code>#F9FAFB</code>, 1 px <code>#D0D5DD</code>, radius about 8-10 dp, placeholder <code>#98A2B3</code>, trailing edit icon. Search fields on shopping screens use white fill with a gradient stroke.</p>
+<p><strong>Checkbox</strong>: 22 dp, 1 px <code>#D0D5DD</code>, radius 4 dp; consent copy in <code>#475467</code> with "Show more" link in indigo.</p>
+<p><strong>Quick-action tile</strong>: white, radius 16 dp, icon top-left, corner tag top-right (pink <code>Cashback</code>, lavender <code>#EBEFFF</code> "Zero fee" and "Fee 0.99%"), 2-line bold label.</p>
+<p><strong>Product card</strong>: white, radius 16 dp; image; rating row with lime star and review count; price "₹300/m" bold; lime "60% OFF" pill (<code>#B5EF85</code> at about 40 percent over white); brand in uppercase gray; title in 2 lines; strike-through MRP in gray. "BUY AT ₹99" badge in lime on the image corner.</p>
+<p><strong>Category tile</strong>: 72 dp rounded square in pale indigo (<code>#E4E8FF</code> area) with product cut-out, caption under in 13 sp.</p>
+<p><strong>Section band</strong>: full-width 48 dp pill with gradient tint (lavender, cyan, or lilac) and a 20 sp medium title ("Split in 3 | No Fee").</p>
+<p><strong>Payment row</strong>: 48 dp avatar tile, title 17 sp SemiBold, date line gray, category chip (white, 1 px border, 14 dp icon plus 14 sp text), amount right aligned bold, second right line "From [bank glyph]", cashback chip (note icon plus amount in <code>#6CBD20</code>). Status: credited uses <code>success</code>, failed uses <code>danger</code> text.</p>
+<p><strong>Month header</strong>: white band, 22 sp SemiBold month, summary line with spent amount in indigo bold, 36 dp black rounded button with arrow at right.</p>
+<p><strong>List row (settings)</strong>: 56-64 dp, 44 dp lime icon tile left, 17 sp label, chevron right in <code>#475467</code>.</p>
+<p><strong>Bank tile</strong>: 160 x 120 dp card, <code>#4D43FE</code> fill, white 40 dp rounded square with bank glyph, label "Check balance" white bold, mint "Primary" pill (<code>#D1FADF</code>-like fill, <code>#039855</code> text). Adjacent dashed-border add tile.</p>
+<p><strong>Bottom sheet</strong>: white, 24 dp top radius, grabber, title in <code>brand.indigo</code> bold 24 sp, body gray, two equal buttons (outline left, lime right).</p>
+<p><strong>Promo modal</strong>: centered 3D hero illustration overflowing the card top, pink "Live now" pill, 2-line headline with second line in indigo, step chips (₹10 / ₹20 / ₹30 / ₹40), lime CTA, small T&amp;C, circular close button at top-right above the card.</p>
+<p><strong>Benefit list row</strong>: 40 dp pale tile with 3D icon, bold 18 sp title, gray 15 sp subtitle; card has header row ("superCard benefits / Flat 1% on all spends") separated by a 1 px divider.</p>
+<p><strong>Hero stat card (Loans / Rewards)</strong>: indigo gradient, 28 dp radius, subtle noise texture, centered illustration, 18 sp light caption, 48 sp bold numeral, glass strip with 3 feature columns.</p>
+<p><strong>Tab bar</strong>: white, 5 equal items, icon 28 dp above 14 sp label.</p>
+<p><strong>Notification card</strong>: white, radius 16 dp, 44 dp icon tile, 17 sp title, gray body, 3-dot overflow at top-right, action either lime button or indigo text link with arrow.</p>
+<h2>A8. Copy and tone</h2>
+<p>Short, benefit-first, rupee amounts and percentages everywhere ("Get up to 5% cashback!", "Fee 0.99%", "Zero fee"). Title case for tabs, sentence case for body. Product names are camel-cased brand tokens: superCard, superLoans, superBeats, superAgents, splitStore (lowercase first letter, capital second word). Legal footers show "UPI | YES BANK".</p>
+<h2>A9. Design tokens (copy-paste)</h2>
+<pre><code class="language-json">{
+  &quot;color&quot;: {
+    &quot;brand&quot;: {
+      &quot;indigo&quot;: &quot;#4D43FE&quot;,
+      &quot;indigoHeroTop&quot;: &quot;#4036E4&quot;,
+      &quot;indigoHeroBottom&quot;: &quot;#6048E9&quot;,
+      &quot;indigoScan&quot;: &quot;#514BFC&quot;,
+      &quot;indigoScanLight&quot;: &quot;#6F68FD&quot;,
+      &quot;indigoDeep&quot;: &quot;#1C06AB&quot;,
+      &quot;indigoDeepBottom&quot;: &quot;#6551F5&quot;,
+      &quot;indigoCta&quot;: &quot;#2F07A3&quot;,
+      &quot;indigoCtaBorder&quot;: &quot;#4C36E4&quot;,
+      &quot;violetChip&quot;: &quot;#7C40F1&quot;,
+      &quot;lime&quot;: &quot;#B5EF85&quot;,
+      &quot;limeTile&quot;: &quot;#9BD869&quot;
+    },
+    &quot;semantic&quot;: {
+      &quot;success&quot;: &quot;#039855&quot;,
+      &quot;cashbackChip&quot;: &quot;#6CBD20&quot;,
+      &quot;danger&quot;: &quot;#DC1001&quot;,
+      &quot;badge&quot;: &quot;#FA2617&quot;
+    },
+    &quot;gray&quot;: {
+      &quot;50&quot;: &quot;#F9FAFB&quot;, &quot;100&quot;: &quot;#F2F4F7&quot;, &quot;200&quot;: &quot;#EAECF0&quot;, &quot;300&quot;: &quot;#D0D5DD&quot;,
+      &quot;400&quot;: &quot;#98A2B3&quot;, &quot;600&quot;: &quot;#475467&quot;, &quot;800&quot;: &quot;#1D2939&quot;
+    },
+    &quot;surface&quot;: &quot;#FFFFFF&quot;,
+    &quot;inkDark&quot;: &quot;#12131C&quot;,
+    &quot;homeSkyTop&quot;: &quot;#86ADFC&quot;,
+    &quot;homeSkyBottom&quot;: &quot;#FEEDE3&quot;,
+    &quot;bnplLavender&quot;: &quot;#DBDAFF&quot;,
+    &quot;avatar&quot;: { &quot;blue&quot;: [&quot;#D1E9FF&quot;, &quot;#194185&quot;], &quot;pink&quot;: [&quot;#FFE5FC&quot;, &quot;#730076&quot;] }
+  },
+  &quot;font&quot;: { &quot;family&quot;: &quot;Anek Latin&quot;, &quot;fallback&quot;: &quot;Roboto&quot;, &quot;weights&quot;: [400, 500, 600, 700] },
+  &quot;radius_dp&quot;: { &quot;tag&quot;: 6, &quot;input&quot;: 10, &quot;button&quot;: 12, &quot;card&quot;: 16, &quot;hero&quot;: 24, &quot;sheet&quot;: 24 },
+  &quot;space_dp&quot;: [4, 8, 12, 16, 20, 24, 32, 40],
+  &quot;tabBar&quot;: { &quot;items&quot;: [&quot;UPI&quot;, &quot;Store&quot;, &quot;Card&quot;, &quot;Loans&quot;, &quot;History&quot;], &quot;activeColor&quot;: &quot;#4D43FE&quot;, &quot;inactiveColor&quot;: &quot;#98A2B3&quot; }
+}
+</code></pre>
+<hr />
+<h1>PART B: supermoney.in website</h1>
+<p>Source: live computed styles, the public CSS bundle (<code>assets/index.adea043a.css</code>) and the JS theme object. All values [S] unless marked.</p>
+<h2>B1. Stack</h2>
+<p>Vue 3 + Vuetify 3 on the Vuexy admin template, Vite. The page loads a runtime theme with Vuexy defaults, then overrides in brand CSS. Routes in the bundle: <code>/</code>, <code>/login</code>, <code>/media</code>, <code>/mediam</code>, <code>/mobile</code>, <code>/regulatory</code>, <code>/regulatorym</code>, <code>/second-page</code>. Main nav: Home, About Us, Products, Contact Us, Career, Regulatory, Media, Supermoney App, "Become a Partner" CTA.</p>
+<h2>B2. Colour</h2>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>primary.cta</code></td>
+<td><code>#5927E7</code></td>
+<td>Hero and section buttons, section headings ("We will handle finances", "FAQs"), footer fill</td>
+</tr>
+<tr>
+<td><code>primary.deep</code></td>
+<td><code>#4328AE</code></td>
+<td>Active nav, "Become a Partner" button, <code>.text-primary</code></td>
+</tr>
+<tr>
+<td><code>text.navy</code></td>
+<td><code>#423F6F</code></td>
+<td>Body and heading text, nav, dark panels</td>
+</tr>
+<tr>
+<td><code>text.body-muted</code></td>
+<td><code>rgba(51,48,60,0.68)</code></td>
+<td>Paragraph text</td>
+</tr>
+<tr>
+<td><code>text.ink</code></td>
+<td><code>#4B465C</code></td>
+<td>Form labels</td>
+</tr>
+<tr>
+<td><code>accent.green</code></td>
+<td><code>#97C93E</code></td>
+<td>Highlight text</td>
+</tr>
+<tr>
+<td><code>accent.link</code></td>
+<td><code>#7367F0</code></td>
+<td>Vuexy theme primary (LinkedIn links, Swiper theme)</td>
+</tr>
+<tr>
+<td><code>tint.1</code></td>
+<td><code>#F3EFFF</code></td>
+<td>Light violet panels</td>
+</tr>
+<tr>
+<td><code>tint.2</code></td>
+<td><code>#EBE5FD</code></td>
+<td>Light violet panels</td>
+</tr>
+<tr>
+<td><code>tint.3</code></td>
+<td><code>#DFDAF3</code></td>
+<td>Borders and chips</td>
+</tr>
+<tr>
+<td><code>page.bg</code></td>
+<td><code>#F8F7FA</code></td>
+<td>Page canvas</td>
+</tr>
+<tr>
+<td><code>white</code></td>
+<td><code>#FFFFFF</code></td>
+<td>Cards, text on violet</td>
+</tr>
+<tr>
+<td>Theme: success / info / warning / error</td>
+<td><code>#28C76F</code> / <code>#00CFE8</code> / <code>#FF9F43</code> / <code>#EA5455</code></td>
+<td>Vuexy defaults (present, not seen on the page)</td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td><code>#A8AAAE</code></td>
+<td>Vuexy default</td>
+</tr>
+</tbody>
+</table>
+<p>Dark theme (Vuexy, defined but not used on the public page): background <code>#25293C</code>, surface <code>#2F3349</code>, on-surface <code>#E4E6F4</code>.</p>
+<p>Grey ramp (light): <code>#FAFAFA #F5F5F5 #EEEEEE #E0E0E0 #BDBDBD #9E9E9E #757575</code>.</p>
+<h2>B3. Typography</h2>
+<p>Family: <strong>Mulish</strong> (variable, 200-1000) from Google Fonts; "Public Sans" is also loaded as a Vuexy default but was not applied to rendered text.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Size / weight / line height</th>
+<th>Colour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stat numeral ("500+")</td>
+<td>119.6 px / 900 / 179 px</td>
+<td><code>#423F6F</code></td>
+</tr>
+<tr>
+<td>Display ("FAQs")</td>
+<td>56 px / 900 / 56 px</td>
+<td><code>#5927E7</code></td>
+</tr>
+<tr>
+<td>Section heading ("Merchant Loan", "We will handle finances")</td>
+<td>37.2 px / 900 / 40.9 px</td>
+<td><code>#423F6F</code> / <code>#5927E7</code></td>
+</tr>
+<tr>
+<td>Heading on dark ("Our Founding Team")</td>
+<td>37.2 px / 700</td>
+<td>white</td>
+</tr>
+<tr>
+<td>Sub-heading ("Benefits of ...")</td>
+<td>26.6 px / 900 / 29.2 px</td>
+<td><code>#423F6F</code></td>
+</tr>
+<tr>
+<td>Stat label ("Partners")</td>
+<td>26.6 px / 700 / 39.9 px</td>
+<td><code>#5927E7</code></td>
+</tr>
+<tr>
+<td>Name</td>
+<td>21.3 px / 600</td>
+<td>white</td>
+</tr>
+<tr>
+<td>Body strong</td>
+<td>15.9 px / 600 / 20.7 px</td>
+<td><code>#423F6F</code></td>
+</tr>
+<tr>
+<td>Body</td>
+<td>16 px / 400 / 24 px</td>
+<td><code>rgba(51,48,60,0.68)</code></td>
+</tr>
+<tr>
+<td>Nav item</td>
+<td>16 px / 600, capitalised</td>
+<td><code>#423F6F</code>, active <code>#4328AE</code></td>
+</tr>
+<tr>
+<td>Button</td>
+<td>14 px / 600, capitalised</td>
+<td>white or <code>#5927E7</code></td>
+</tr>
+<tr>
+<td>Small / caption</td>
+<td>11.96 px / 400-600 / 17.9 px</td>
+<td><code>#423F6F</code></td>
+</tr>
+<tr>
+<td>Form label</td>
+<td>13 px / 400 / 19.5 px</td>
+<td><code>#4B465C</code></td>
+</tr>
+</tbody>
+</table>
+<p>Scale ratio is about 1.33 (fluid, rem-scaled): 12, 16, 21, 26.6, 37, 56, 120.</p>
+<h2>B4. Shape, spacing, elevation</h2>
+<ul>
+<li>Radius: 6 px on buttons, inputs, cards; 50% on avatar circles.</li>
+<li>Shadow (single token): <code>rgba(51,48,60,.03) 0 3px 5px 2px, rgba(51,48,60,.02) 0 5px 3px 0, rgba(51,48,60,.01) 0 1px 4px 2px</code>.</li>
+<li>Layout: Vuetify 12-column grid. Container rows use <code>px-12 py-6</code> (48 px x 24 px), section gaps <code>my-20</code>.</li>
+<li>Button: height 38 px, horizontal padding 20 px, elevated with the shadow token above.</li>
+<li>Vuetify density tokens: field border 2 px, chip height 44 px, selection control 28 px, tabs height 42 px.</li>
+<li>State overlays (Vuetify): hover 0.04, focus 0.12, selected 0.08, pressed 0.16, disabled 0.38, border 0.12.</li>
+</ul>
+<h2>B5. Components</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nav</td>
+<td>Horizontal slide-group of text buttons, 38 px high, 0 radius, active item <code>#4328AE</code> with 2 px underline slider; logo left (violet diamond mark and "SUPERMONEY" wordmark); "Become a Partner" filled <code>#4328AE</code> right</td>
+</tr>
+<tr>
+<td>Primary button</td>
+<td><code>#5927E7</code> fill, white 14 px/600 label, 6 px radius, 38 px high, elevated</td>
+</tr>
+<tr>
+<td>Ghost button</td>
+<td>Transparent, <code>#5927E7</code> label ("Learn More")</td>
+</tr>
+<tr>
+<td>Hero</td>
+<td>Full-bleed photo with violet overlay, left-aligned white headline "Boost Profits, Grow Business", sub-copy, "Get Started" button</td>
+</tr>
+<tr>
+<td>Stat block</td>
+<td>Huge 900-weight numeral (500+ Partners, 50+ Anchors, 30K+ Customers) with violet label and one-line descriptor</td>
+</tr>
+<tr>
+<td>Product cards</td>
+<td>Violet or white panels with right-aligned product illustrations (Supply Chain Finance, Working Capital Term Loan, Working Capital Demand Loan, Merchant Loan), "Learn More" and "Apply Now"</td>
+</tr>
+<tr>
+<td>Testimonial</td>
+<td>White text on violet band, name 12 px/600, role 12 px/200</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>White text on violet, 21 px name, 13 px role</td>
+</tr>
+<tr>
+<td>Contact form</td>
+<td>Outlined Vuetify fields (2 px border), 13 px label, violet "Send" button</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td><code>#5927E7</code> fill; columns Business Address, Nodal Officer, Company, Support, Supermoney App (Google Play badge); copyright "GetClarity Fintech Services Pvt. Ltd."</td>
+</tr>
+<tr>
+<td>Loader</td>
+<td>White screen, centred logo, 3-ring spinner</td>
+</tr>
+</tbody>
+</table>
+<h2>B6. Tokens (copy-paste)</h2>
+<pre><code class="language-css">:root {
+  --sm-primary: #5927E7;
+  --sm-primary-deep: #4328AE;
+  --sm-ink: #423F6F;
+  --sm-text: rgba(51, 48, 60, 0.68);
+  --sm-label: #4B465C;
+  --sm-green: #97C93E;
+  --sm-link: #7367F0;
+  --sm-tint-1: #F3EFFF;
+  --sm-tint-2: #EBE5FD;
+  --sm-tint-3: #DFDAF3;
+  --sm-bg: #F8F7FA;
+  --sm-radius: 6px;
+  --sm-shadow: 0 3px 5px 2px rgba(51,48,60,.03), 0 5px 3px 0 rgba(51,48,60,.02), 0 1px 4px 2px rgba(51,48,60,.01);
+  --sm-font: &quot;Mulish&quot;, sans-serif;
+}
+</code></pre>
+<hr />
+<h1>Known gaps</h1>
+<ol>
+<li>App sizes and radii (A4 and A7) are estimates from screenshots. Exact <code>dp</code> values need the Figma file or the app's decoded bundle.</li>
+<li>App JS bundle not decoded; no source-level token file recovered.</li>
+<li>Money-moving, identity, and consent screens were not entered (listed in A6).</li>
+<li>Dark mode, animation timing, haptics, and the splash/onboarding/login screens were not captured: the phone was already logged in.</li>
+<li>Relationship between supermoney.in and the super.money app is unverified.</li>
+</ol>
+</body></html>

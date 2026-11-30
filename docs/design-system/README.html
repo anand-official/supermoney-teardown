@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supermoney Design System \u2014 README</title>
+<style>
+  :root{color-scheme:light}
+  body{max-width:780px;margin:0 auto;padding:32px 20px 80px;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;line-height:1.65;color:#1D2939;background:#fff}
+  h1,h2,h3{font-family:"Space Grotesk","Segoe UI",sans-serif;line-height:1.2}
+  h1{font-size:1.9rem;margin-top:0}
+  h2{font-size:1.35rem;margin-top:2em;border-top:1px solid #EAECF0;padding-top:.8em}
+  h3{font-size:1.05rem}
+  code{background:#F2F4F7;padding:.1em .35em;border-radius:5px;font-size:.88em}
+  pre code{display:block;padding:14px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.92em;margin:1em 0}
+  th,td{border:1px solid #EAECF0;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#F9FAFB}
+  a{color:#4D43FE}
+  .topbar{font:600 13px/1 -apple-system,sans-serif;margin-bottom:28px}
+  .topbar a{text-decoration:none}
+  blockquote{border-left:3px solid #D0D5DD;margin-left:0;padding-left:16px;color:#475467}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">← Back</a></div>
+<p>This system covers the <strong>super.money</strong> consumer app (<code>money.super.payments</code>, Android build 4.1.0) only. The marketing website at supermoney.in is a separate brand (Mulish type, a violet palette built on the Vuexy admin template) run by a different operating entity; it is documented separately and is not part of this system.</p>
+<p>Reverse-engineered from the installed Android build: pixel-sampled colours, the app's own Anek Latin and Roboto font files (copied byte-for-byte from the APK, under <code>fonts/</code>), and its real launcher mark (under Logos). Sizes, radii and spacing are measured from screenshots at the device's 3.5px-per-dp ratio and are estimated to about ±2dp unless a token's usage note says otherwise. No source code or design file was available, so every component preview here recreates the real screens rather than reinventing them.</p>
+<h2>Content fundamentals</h2>
+<ul>
+<li><strong>Amount-first.</strong> Every promotional surface leads with a rupee figure or a percentage before any other copy: "Get up to 5% cashback!", "Fee 0.99%", "Flat 1% on all spends", "₹15 lakh is reserved for you". Lead new screens the same way.</li>
+<li><strong>Sentence case for body copy, title case for navigation.</strong> Tab labels and screen titles are short noun phrases ("UPI", "Payment history"); descriptions read as plain sentences, not fragments.</li>
+<li><strong>Product names are camel-cased brand tokens, not plain words</strong>: superCard, superLoans, superBeats, superAgents, splitStore — lowercase first syllable, capital second word, no space. Use this exact casing in UI copy and in code identifiers for these products; do not invent a new one for a feature that isn't one of these five.</li>
+<li><strong>One voice, not a jingle.</strong> Promotional banner lettering ("BUY NOW, PAY LATER", "FREE GIFT TO FRIENDS") is large and playful but still sentence-structured; it is not a separate wordmark style, just <code>display</code> set bigger.</li>
+</ul>
+<h2>Visual foundations</h2>
+<ul>
+<li><strong>Canvas vs. hero split.</strong> Acquisition screens (UPI home, Store, Card, Loans) sit on a gradient or illustrated ground; utility screens (History, Profile, Settings, every settings sub-page) sit on flat <code>gray-100</code> with white cards. Keep this split: a settings-style screen never gets a gradient hero, and a promo screen never goes flat white.</li>
+<li><strong>One action colour, two meanings.</strong> <code>lime</code> is the only fill used for a primary call to action anywhere in the app — Pay Now, Proceed to Pay, Join waitlist, Invite via WhatsApp, and the safe choice in a confirm sheet. <code>indigo</code> is reserved for brand surfaces, active-tab state and text links. Never swap them: a lime link or an indigo primary button breaks the one pattern a user has to learn.</li>
+<li><strong>Round, never sharp.</strong> Every surface in this system has a radius token; nothing in the real app has a square corner. Use <code>radius-xs</code> for small tags, <code>radius-sm</code> for inputs and buttons, <code>radius-md</code> for cards and tiles, <code>radius-lg</code> for sheets, <code>radius-xl</code> for hero cards.</li>
+<li><strong>Near-flat elevation.</strong> White cards separate from the <code>gray-100</code> canvas with a 1px <code>gray-200</code> border and the soft <code>elevation-card</code> shadow (estimated, see its note), not with heavy drop shadows. Reserve stronger elevation for a bottom sheet only.</li>
+<li><strong>States:</strong> a disabled button is <code>gray-200</code> fill with <code>gray-400</code> label (this pair does not need to meet the text-contrast floor; disabled controls are exempt). A credited amount is <code>success</code>; a failed one is <code>danger</code>. Do not introduce a third status colour without adding its token here first.</li>
+<li><strong>Known contrast gaps, kept exact.</strong> <code>gray-400</code> on white (2.58:1) and <code>cashback</code> on white (2.35:1) are both below the 4.5:1 floor for normal text, and <code>cashback</code> also misses the 3:1 floor for large text. These are the app's real shipped values, not re-tinted for this system — see each token's <code>usage</code> note in <code>tokens.json</code>. If you need a passing inactive-tab or placeholder colour, darken <code>gray-400</code> to at least <code>#667085</code> for new work rather than reusing it where legibility matters; if you need a passing cashback-note colour, use <code>#027A48</code> instead of <code>cashback</code>.</li>
+</ul>
+<h2>Iconography</h2>
+<p>Not extracted in this pass. The app's icons are 24dp, roughly 2px-stroke outline glyphs (home, bell, search, chevron, filter, download, chat, settings) with rounded line caps, consistent with a standard Material-style icon set, but the real SVG or vector-drawable source files were not recovered from the build. Component previews below stand in with plain geometric placeholders; do not treat those shapes as the brand's real iconography. Before shipping new UI from this system, source the project's actual icon files rather than approximating further.</p>
+<h2>Components</h2>
+<p>Three tiers, smallest to largest:</p>
+<ul>
+<li><strong>Atoms</strong> — Button, Chip, Avatar, Input: the single-purpose pieces nothing else is built from.</li>
+<li><strong>Molecules</strong> — List Row, Quick Action Tile, Payment Row: an atom or two combined into one reusable unit.</li>
+<li><strong>Organisms</strong> — Bank Tile, Hero Stat Card, Bottom Sheet, Tab Bar: complete, independently meaningful regions of a screen, several seen directly on the real app's screens.</li>
+</ul>
+<p>The app itself is React Native, not a web stack; these previews are an HTML/CSS translation of the same visual spec (colours, type, spacing, radius all drawn from the tokens above) so the system is usable from any stack, not a claim that the app ships this exact markup.</p>
+</body></html>
